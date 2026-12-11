@@ -11,12 +11,14 @@ Two split modes:
 
 Labels: 0 = NORMAL, 1 = PNEUMONIA.
 """
+import hashlib
 import os
 import random
 import re
 from collections import defaultdict
 from pathlib import Path
 
+import torch
 from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 
@@ -153,6 +155,24 @@ def patient_overlap(a: list[dict], b: list[dict]) -> int:
     return len({r["patient"] for r in a} & {r["patient"] for r in b})
 
 
+def shared_patient_examples(a: list[dict], b: list[dict], n: int = 5) -> dict[str, tuple[list, list]]:
+    """A few patient ids found in both sets, with their file names in each (to eyeball the overlap)."""
+    shared = sorted({r["patient"] for r in a} & {r["patient"] for r in b})[:n]
+    return {pid: ([Path(r["path"]).name for r in a if r["patient"] == pid],
+                  [Path(r["path"]).name for r in b if r["patient"] == pid]) for pid in shared}
+
+
+def duplicate_images(a: list[dict], b: list[dict]) -> list[tuple[str, str]]:
+    """Pairs of byte-identical files across two sets. Unlike patient ids, this does not depend on
+    how files are named, so it is hard evidence of leakage when non-empty."""
+    def md5(path):
+        with open(path, "rb") as f:
+            return hashlib.md5(f.read()).hexdigest()
+
+    seen = {md5(r["path"]): r["path"] for r in a}
+    return [(seen[h], r["path"]) for r in b if (h := md5(r["path"])) in seen]
+
+
 def split_summary(splits: dict[str, list[dict]]) -> list[dict]:
     """Image and patient counts per split, for printing as a table."""
     rows = []
@@ -217,6 +237,6 @@ def make_loaders(splits: dict[str, list[dict]], img_size: int = 224, batch_size:
         loaders[name] = DataLoader(
             ChestXrayDataset(recs, get_transforms(img_size, train=is_train)),
             batch_size=batch_size, shuffle=is_train, num_workers=num_workers,
-            pin_memory=True, drop_last=False,
+            pin_memory=torch.cuda.is_available(), drop_last=False,
         )
     return loaders

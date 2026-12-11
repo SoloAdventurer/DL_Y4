@@ -35,5 +35,6 @@ the first notebook downloads it with the Kaggle API.
 ## Running
 1. Open `notebooks/00_data_check.ipynb` on Kaggle or Colab (it clones this repo automatically).
 2. Run all cells: it checks counts, patient overlap and augmentation.
+3. `notebooks/01_paper1_inceptionv3.ipynb` (GPU on): leakage check between train and test, then Paper 1.
 
 Seeds: the data split uses a fixed seed (42); training seeds are set with `common.utils.set_seed`.
