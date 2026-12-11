@@ -1,0 +1,8 @@
+# Kaggle and Colab already ship all of these; install locally with: pip install -r requirements.txt
+torch>=2.0
+torchvision>=0.15
+numpy
+pandas
+scikit-learn
+matplotlib
+Pillow

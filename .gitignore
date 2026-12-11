@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+
+# Data and training outputs (download the dataset on Kaggle/Colab instead)
+data/
+chest_xray/
+checkpoints/
+*.pt
+*.pth
+results/runs/
+
+# Paper PDFs are copyrighted; keep them local only
+mohamed_kotb_paper*/*.pdf
