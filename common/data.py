@@ -88,6 +88,10 @@ def list_images(root: Path, split: str) -> list[dict]:
             if p.suffix.lower() not in IMG_EXTS:
                 continue
             patient, subtype = parse_filename(p.name, label)
+            # Kaggle numbers patients separately in each folder (e.g. person1 has bacterial pneumonia in
+            # train/ but viral in test/, and no image is shared), so ids are only meaningful within a
+            # folder. val/ was carved out of train/ and shares its numbering.
+            patient = f"{'test' if split == 'test' else 'train'}/{patient}"
             records.append({"path": str(p), "label": label, "patient": patient,
                             "subtype": subtype, "source": split})
     return records

@@ -3,11 +3,13 @@
 What the paper did (STAR Methods, "Transfer Learning Methods"):
   - InceptionV3 pretrained on ImageNet; all convolutional layers frozen and used as a fixed feature
     extractor. Each image's "bottleneck" features are computed once and cached.
-  - Only a new final softmax layer is trained: Adam, lr 0.001, batches of 1,000, 100 epochs.
+  - Only a new final softmax layer is trained: Adam, lr 0.001, batches of 1,000, "10,000 steps, or 100
+    epochs". These disagree: with ~5,200 training images, 100 epochs of 1,000 is only ~500 steps.
   - The test partition was evaluated after every step and the best-performing model was kept.
 
 What we do:
-  - Same frozen InceptionV3 (299 x 299 input) and cached 2,048-d features; same optimiser, lr, batch, epochs.
+  - Same frozen InceptionV3 (299 x 299 input) and cached 2,048-d features; same optimiser, lr and batch.
+  - Both readings of the training length: 100 epochs, and 10,000 steps (2,000 epochs at 5 steps/epoch).
   - A 2-class softmax equals a sigmoid on one logit, so we train nn.Linear(2048, 1) with BCE.
   - The final model is picked by lowest *validation* loss. We also record the paper's protocol
     (best epoch by test accuracy) to measure how optimistic it is.
@@ -15,6 +17,7 @@ What we do:
 Usage (Kaggle): python -m mohamed_kotb_paper1.train --seeds 0 1 2
 """
 import argparse
+import math
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +32,9 @@ from common.utils import get_device, save_json, set_seed
 IMG_SIZE = 299  # InceptionV3 input size
 FEATURE_DIM = 2048
 PAPER_RESULTS = {"accuracy": 0.928, "sensitivity": 0.932, "specificity": 0.901, "auc": 0.968}
+BATCH_SIZE = 1000
+# The paper's two descriptions of the training length (see module docstring)
+SCHEDULES = {"100 epochs": {"epochs": 100}, "10,000 steps": {"steps": 10_000}}
 
 
 def build_feature_extractor() -> nn.Module:
@@ -116,40 +122,48 @@ def train_head(features: dict, seed: int, device, epochs=100, batch_size=1000, l
     by_val = min(history, key=lambda h: h["val_loss"])            # our protocol
     by_test = max(history, key=lambda h: h["test"]["accuracy"])   # the paper's protocol
     return {"seed": seed,
-            "best_by_val": {"epoch": by_val["epoch"], **by_val["test"]},
+            "best_by_val": {"epoch": by_val["epoch"], "val_accuracy": by_val["val"]["accuracy"], **by_val["test"]},
             "best_by_test": {"epoch": by_test["epoch"], **by_test["test"]},
             "history": history}
 
 
 def summarize(results: list[dict]) -> dict:
     """Mean and std over seeds of the test metrics, for both selection protocols."""
-    keys = ["accuracy", "sensitivity", "specificity", "precision", "f1", "auc"]
+    keys = ["accuracy", "sensitivity", "specificity", "precision", "f1", "auc", "epoch"]
     summary = {}
     for protocol in ("best_by_val", "best_by_test"):
         vals = {k: [r[protocol][k] for r in results] for k in keys}
         summary[protocol] = {k: {"mean": float(np.mean(v)), "std": float(np.std(v))} for k, v in vals.items()}
+    va = [r["best_by_val"]["val_accuracy"] for r in results]
+    summary["best_by_val"]["val_accuracy"] = {"mean": float(np.mean(va)), "std": float(np.std(va))}
     return summary
 
 
-def run(seeds=(0, 1, 2), data_root=None, out_dir="results/paper1", split_seed=42, epochs=100):
+def run(seeds=(0, 1, 2), data_root=None, out_dir="results/paper1", split_seed=42, schedules=None):
+    """Train the head for every schedule and seed. Returns ({schedule: summary}, {schedule: runs})."""
     device = get_device()
     print("device:", device)
     root = find_data_root(data_root)
     splits = make_splits(root, mode="official", seed=split_seed)
     out_dir = Path(out_dir)
     features = load_or_extract(splits, out_dir / "cache", device)
+    steps_per_epoch = math.ceil(len(splits["train"]) / BATCH_SIZE)
 
-    results = []
-    for seed in seeds:
-        r = train_head(features, seed, device, epochs=epochs)
-        print(f"seed {seed}: by val -> epoch {r['best_by_val']['epoch']}, acc {r['best_by_val']['accuracy']:.4f} | "
-              f"by test (paper) -> epoch {r['best_by_test']['epoch']}, acc {r['best_by_test']['accuracy']:.4f}")
-        results.append(r)
+    summaries, all_runs = {}, {}
+    for name, sched in (schedules or SCHEDULES).items():
+        epochs = sched.get("epochs") or math.ceil(sched["steps"] / steps_per_epoch)
+        print(f"--- {name}: {epochs} epochs x {steps_per_epoch} steps")
+        runs = []
+        for seed in seeds:
+            r = train_head(features, seed, device, epochs=epochs, batch_size=BATCH_SIZE)
+            print(f"seed {seed}: by val -> epoch {r['best_by_val']['epoch']}, acc {r['best_by_val']['accuracy']:.4f} | "
+                  f"by test (paper) -> epoch {r['best_by_test']['epoch']}, acc {r['best_by_test']['accuracy']:.4f}")
+            runs.append(r)
+        summaries[name], all_runs[name] = summarize(runs), runs
 
-    summary = summarize(results)
-    save_json({"paper": PAPER_RESULTS, "summary": summary, "runs": results}, out_dir / "results.json")
+    save_json({"paper": PAPER_RESULTS, "summary": summaries, "runs": all_runs}, out_dir / "results.json")
     print("saved", out_dir / "results.json")
-    return summary, results
+    return summaries, all_runs
 
 
 if __name__ == "__main__":
@@ -157,6 +171,5 @@ if __name__ == "__main__":
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--data-root", default=None)
     ap.add_argument("--out-dir", default="results/paper1")
-    ap.add_argument("--epochs", type=int, default=100)
     args = ap.parse_args()
-    run(args.seeds, args.data_root, args.out_dir, epochs=args.epochs)
+    run(args.seeds, args.data_root, args.out_dir)
