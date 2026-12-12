@@ -15,3 +15,6 @@ results/runs/
 # Paper PDFs are copyrighted; keep them local only
 mohamed_kotb_paper*/*.pdf
 results/image_cache/
+
+# Notebooks downloaded from Kaggle by hand
+notebooks/paper*.ipynb
