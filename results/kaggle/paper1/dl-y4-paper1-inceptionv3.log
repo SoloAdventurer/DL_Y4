@@ -1,0 +1,51 @@
+[{"stream_name":"stderr","time":7.81055474,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":7.810602174,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":8.833980168,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.834013819,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.83402655,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.834029745,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.474466604,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.474519024,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.474525066,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.47452968,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":11.58680393,"data":"project: /kaggle/working/project\n"}
+,{"stream_name":"stdout","time":11.590381099,"data":"code version: a24758c Notebooks: drop stale project modules after git pull, print code version\r\n"}
+,{"stream_name":"stdout","time":19.713443423,"data":"GPU: Tesla T4\n"}
+,{"stream_name":"stdout","time":20.657912559,"data":"shared patient ids train/test: 0\n"}
+,{"stream_name":"stdout","time":211.986489067,"data":"byte-identical images in train and test: 0\n"}
+,{"stream_name":"stdout","time":215.050960369,"data":"device: cuda\n"}
+,{"stream_name":"stdout","time":221.744736048,"data":"Downloading: \"https://download.pytorch.org/models/inception_v3_google-0cc3c7bd.pth\" to /root/.cache/torch/hub/checkpoints/inception_v3_google-0cc3c7bd.pth\n"}
+,{"stream_name":"stderr","time":221.745769924,"data":"\r  0%|          | 0.00/104M [00:00\u003c?, ?B/s]\n"}
+,{"stream_name":"stderr","time":221.84608091,"data":"\r  0%|          | 0.00/104M [00:00\u003c?, ?B/s]\r  5%|▍         | 4.88M/104M [00:00\u003c00:02, 51.0MB/s]\n"}
+,{"stream_name":"stderr","time":221.94604034,"data":"\r  5%|▍         | 4.88M/104M [00:00\u003c00:02, 51.0MB/s]\r 20%|█▉        | 20.6M/104M [00:00\u003c00:00, 118MB/s] \n"}
+,{"stream_name":"stderr","time":222.046397042,"data":"\r 20%|█▉        | 20.6M/104M [00:00\u003c00:00, 118MB/s] \r 36%|███▋      | 37.9M/104M [00:00\u003c00:00, 147MB/s]\n"}
+,{"stream_name":"stderr","time":222.146762261,"data":"\r 36%|███▋      | 37.9M/104M [00:00\u003c00:00, 147MB/s]\r 53%|█████▎    | 54.9M/104M [00:00\u003c00:00, 159MB/s]\n"}
+,{"stream_name":"stderr","time":222.24696357,"data":"\r 53%|█████▎    | 54.9M/104M [00:00\u003c00:00, 159MB/s]\r 69%|██████▉   | 72.1M/104M [00:00\u003c00:00, 167MB/s]\n"}
+,{"stream_name":"stderr","time":222.347798348,"data":"\r 69%|██████▉   | 72.1M/104M [00:00\u003c00:00, 167MB/s]\r 85%|████████▌ | 88.8M/104M [00:00\u003c00:00, 169MB/s]\n"}
+,{"stream_name":"stderr","time":222.417209521,"data":"\r 85%|████████▌ | 88.8M/104M [00:00\u003c00:00, 169MB/s]\r100%|██████████| 104M/104M [00:00\u003c00:00, 162MB/s] \n"}
+,{"stream_name":"stderr","time":222.448059814,"data":"\r100%|██████████| 104M/104M [00:00\u003c00:00, 162MB/s] \n"}
+,{"stream_name":"stderr","time":222.448084846,"data":"\n"}
+,{"stream_name":"stderr","time":222.448089998,"data":"\n"}
+,{"stream_name":"stdout","time":222.764076617,"data":"extracting train features (4704 images)...\n"}
+,{"stream_name":"stdout","time":279.089831524,"data":"extracting val features (528 images)...\n"}
+,{"stream_name":"stdout","time":285.974563121,"data":"extracting test features (624 images)...\n"}
+,{"stream_name":"stdout","time":293.907191305,"data":"--- 100 epochs: 100 epochs x 5 steps\n"}
+,{"stream_name":"stdout","time":295.507653049,"data":"seed 0: by val -\u003e epoch 100, acc 0.8061 | by test (paper) -\u003e epoch 99, acc 0.8061\n"}
+,{"stream_name":"stdout","time":296.594895857,"data":"seed 1: by val -\u003e epoch 100, acc 0.7997 | by test (paper) -\u003e epoch 99, acc 0.8093\n"}
+,{"stream_name":"stdout","time":297.664441237,"data":"seed 2: by val -\u003e epoch 100, acc 0.8029 | by test (paper) -\u003e epoch 94, acc 0.8061\n"}
+,{"stream_name":"stdout","time":297.66447827,"data":"--- 10,000 steps: 2000 epochs x 5 steps\n"}
+,{"stream_name":"stdout","time":319.804615349,"data":"seed 0: by val -\u003e epoch 612, acc 0.8013 | by test (paper) -\u003e epoch 105, acc 0.8109\n"}
+,{"stream_name":"stdout","time":341.667857774,"data":"seed 1: by val -\u003e epoch 553, acc 0.7997 | by test (paper) -\u003e epoch 144, acc 0.8157\n"}
+,{"stream_name":"stdout","time":364.128405789,"data":"seed 2: by val -\u003e epoch 605, acc 0.7997 | by test (paper) -\u003e epoch 110, acc 0.8141\n"}
+,{"stream_name":"stdout","time":364.222603633,"data":"saved /kaggle/working/results/paper1/results.json\n"}
+,{"stream_name":"stderr","time":371.674882131,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":371.674915604,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":371.832713546,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":371.832743373,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":372.631785481,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":372.716830765,"data":"[NbConvertApp] Writing 114016 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":375.447946007,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":376.02679813,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":376.026830196,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":376.027216618,"data":"[NbConvertApp] Writing 310320 bytes to __results__.html\n"}
+]

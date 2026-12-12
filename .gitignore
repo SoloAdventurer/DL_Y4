@@ -14,3 +14,4 @@ results/runs/
 
 # Paper PDFs are copyrighted; keep them local only
 mohamed_kotb_paper*/*.pdf
+results/image_cache/

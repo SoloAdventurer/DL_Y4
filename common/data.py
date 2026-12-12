@@ -233,14 +233,58 @@ def get_transforms(img_size: int = 224, train: bool = True):
     ])
 
 
+def _resize_one(job):
+    src, dst, size = job
+    if not os.path.exists(dst):
+        Image.open(src).convert("L").resize((size, size), Image.BILINEAR).save(dst)
+
+
+def default_cache_dir() -> Path:
+    """Where resized copies go. On Kaggle /tmp is not saved as notebook output, so downloads stay small."""
+    return Path("/tmp/chest_xray_cache") if Path("/kaggle").exists() else Path("results/image_cache")
+
+
+def cache_resized(splits: dict[str, list[dict]], size: int, cache_dir=None) -> dict[str, list[dict]]:
+    """Resize every image once to size x size and point the records at the copies.
+
+    The originals are large JPEGs (up to ~2,000 px), so decoding them every epoch makes data loading,
+    not the GPU, the bottleneck. get_transforms resizes to the same square size anyway, so training
+    on the copies gives the same inputs, only faster.
+    """
+    from concurrent.futures import ThreadPoolExecutor  # Pillow releases the GIL while decoding/resizing
+
+    cache_dir = Path(cache_dir or default_cache_dir()) / str(size)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    out, jobs = {}, []
+    for name, recs in splits.items():
+        out[name] = []
+        for r in recs:
+            dst = cache_dir / f"{r['source']}_{CLASSES[r['label']]}_{Path(r['path']).stem}.png"
+            jobs.append((r["path"], str(dst), size))
+            out[name].append({**r, "path": str(dst)})
+    with ThreadPoolExecutor(max_workers=(os.cpu_count() or 2) * 2) as pool:
+        list(pool.map(_resize_one, jobs))
+    return out
+
+
 def make_loaders(splits: dict[str, list[dict]], img_size: int = 224, batch_size: int = 32,
-                 num_workers: int = 2) -> dict[str, DataLoader]:
+                 num_workers: int = 2, balanced: bool = False) -> dict[str, DataLoader]:
+    """balanced=True draws training images so both classes are equally likely (Paper 3 balanced its
+    classes by augmenting each to 4,500 images); an epoch still has len(train) samples."""
+    from torch.utils.data import WeightedRandomSampler
+
     loaders = {}
     for name, recs in splits.items():
         is_train = name == "train"
+        sampler = None
+        if is_train and balanced:
+            n_neg, n_pos = class_counts(recs)
+            weights = [1.0 / (n_pos if r["label"] else n_neg) for r in recs]
+            sampler = WeightedRandomSampler(weights, num_samples=len(recs), replacement=True)
         loaders[name] = DataLoader(
             ChestXrayDataset(recs, get_transforms(img_size, train=is_train)),
-            batch_size=batch_size, shuffle=is_train, num_workers=num_workers,
-            pin_memory=torch.cuda.is_available(), drop_last=False,
+            batch_size=batch_size, shuffle=is_train and sampler is None, sampler=sampler,
+            num_workers=num_workers, pin_memory=torch.cuda.is_available(), drop_last=False,
+            persistent_workers=num_workers > 0,
         )
     return loaders

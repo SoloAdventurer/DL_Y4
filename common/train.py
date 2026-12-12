@@ -26,7 +26,7 @@ def predict(model, loader, device, loss_fn=None):
         with torch.autocast(device.type, enabled=_amp_enabled(device)):
             logits = model(x).squeeze(1).float()
         if loss_fn is not None:
-            total_loss += loss_fn(logits, y).item() * len(y)
+            total_loss += loss_fn(logits, y.float()).item() * len(y)
             n += len(y)
         labels.append(y.cpu())
         probs.append(torch.sigmoid(logits).cpu())
@@ -55,7 +55,7 @@ def fit(model, loaders, loss_fn, optimizer, device, epochs: int, scheduler=None,
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device.type, enabled=_amp_enabled(device)):
                 logits = model(x).squeeze(1).float()
-            loss = loss_fn(logits, y)
+            loss = loss_fn(logits, y.float())
             scaler.scale(loss).backward()
             scaler.step(optimizer)
             scaler.update()
