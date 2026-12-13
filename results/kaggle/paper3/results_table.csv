@@ -1,0 +1,6 @@
+,accuracy,sensitivity,specificity,f1,auc,val accuracy
+Paper 3 resnet18 (reported; random split),0.964,0.970,0.950,0.965,0.963,
+Paper 3 densenet201 (reported; random split),0.980,0.990,0.970,0.981,0.980,
+"ResNet-18, official split (ours)",0.915 ± 0.004,0.989 ± 0.007,0.791 ± 0.017,0.935 ± 0.003,0.974 ± 0.002,0.977 ± 0.002
+"DenseNet-201, official split (ours)",0.904 ± 0.014,0.991 ± 0.001,0.759 ± 0.040,0.928 ± 0.010,0.974 ± 0.004,0.979 ± 0.007
+"DenseNet-201, random split like the paper (ours)",0.982 ± 0.004,0.981 ± 0.007,0.984 ± 0.006,0.987 ± 0.003,0.998 ± 0.001,0.973 ± 0.001
