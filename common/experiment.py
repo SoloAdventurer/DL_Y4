@@ -10,7 +10,7 @@ import numpy as np
 import torch
 
 from .data import cache_resized, class_counts, find_data_root, make_loaders, make_splits
-from .losses import WeightedBCE
+from .losses import FocalLoss, WeightedBCE
 from .metrics import binary_metrics
 from .models import build_model
 from .train import fit, predict
@@ -24,6 +24,8 @@ def make_loss(name: str, train_records):
         return torch.nn.BCEWithLogitsLoss()
     if name == "weighted_bce":
         return WeightedBCE(*class_counts(train_records))
+    if name == "focal":
+        return FocalLoss(*class_counts(train_records), gamma=2.0)
     raise ValueError(f"unknown loss: {name}")
 
 
