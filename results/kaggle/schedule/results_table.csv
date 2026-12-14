@@ -1,0 +1,5 @@
+,accuracy,sensitivity,specificity,f1,auc,best epoch
+"DenseNet-121, weighted BCE, CheXNet schedule (notebook 02)",0.912 ± 0.012,0.985 ± 0.004,0.792 ± 0.029,0.934 ± 0.008,0.972 ± 0.002,
+"DenseNet-121 + CBAM, focal loss, CheXNet schedule (notebook 04)",0.887 ± 0.033,0.992 ± 0.004,0.712 ± 0.087,0.917 ± 0.022,0.962 ± 0.014,
+"DenseNet-121, weighted BCE, gentle schedule",0.914 ± 0.018,0.996 ± 0.001,0.778 ± 0.049,0.936 ± 0.012,0.975 ± 0.004,14.667 ± 0.471
+"DenseNet-121 + CBAM, focal loss, gentle schedule",0.910 ± 0.010,0.991 ± 0.005,0.775 ± 0.034,0.932 ± 0.007,0.970 ± 0.002,13.333 ± 0.471

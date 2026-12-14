@@ -20,3 +20,4 @@ results/image_cache/
 notebooks/paper*.ipynb
 notebooks/notebook*.ipynb
 notebooks/dl-*.ipynb
+notebooks/softer-*.ipynb
