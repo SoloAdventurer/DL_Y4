@@ -1,0 +1,10 @@
+experiment,seed,accuracy,sensitivity,specificity,auc
+"DenseNet-121, focal loss",0,-0.0016,-0.0026,0.0000,-0.0011
+"DenseNet-121, focal loss",1,0.0096,-0.0103,0.0427,0.0012
+"DenseNet-121, focal loss",2,0.0112,-0.0103,0.0470,-0.0107
+"DenseNet-121 + CBAM, weighted BCE",0,-0.0064,0.0026,-0.0214,-0.0016
+"DenseNet-121 + CBAM, weighted BCE",1,-0.0080,0.0000,-0.0214,-0.0010
+"DenseNet-121 + CBAM, weighted BCE",2,0.0240,0.0103,0.0470,-0.0012
+"DenseNet-121 + CBAM, focal loss (ours)",0,-0.0080,0.0154,-0.0470,-0.0022
+"DenseNet-121 + CBAM, focal loss (ours)",1,-0.0128,-0.0026,-0.0299,0.0004
+"DenseNet-121 + CBAM, focal loss (ours)",2,-0.0545,0.0103,-0.1624,-0.0282

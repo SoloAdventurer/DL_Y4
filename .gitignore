@@ -19,3 +19,4 @@ results/image_cache/
 # Notebooks downloaded from Kaggle by hand
 notebooks/paper*.ipynb
 notebooks/notebook*.ipynb
+notebooks/dl-*.ipynb
