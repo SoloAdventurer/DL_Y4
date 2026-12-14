@@ -14,9 +14,11 @@ We reproduce three transfer-learning papers on the same dataset and splits, then
 
 ## Layout
 ```
-common/       data.py (dataset, splits, transforms), metrics.py, utils.py (seeding)
-notebooks/    Kaggle/Colab entry points, run in order (00_data_check, ...)
-results/      split files, metrics, figures
+common/       data, splits, transforms, models, losses, training loop, Grad-CAM, experiment runner
+improvement/  CBAM module and the improvement/ablation runner
+analysis/     make_figures.py: report figures from the committed results (no GPU)
+notebooks/    Kaggle/Colab entry points, run in order (00_data_check ... 05_schedule_followup)
+results/      kaggle/ (per-experiment tables, curves, Grad-CAM), per_seed_results.csv, figures/
 slides/       final presentation
 ```
 
@@ -36,5 +38,17 @@ the first notebook downloads it with the Kaggle API.
 1. Open `notebooks/00_data_check.ipynb` on Kaggle or Colab (it clones this repo automatically).
 2. Run all cells: it checks counts, patient overlap and augmentation.
 3. `notebooks/01_paper1_inceptionv3.ipynb` (GPU on): leakage check between train and test, then Paper 1.
+4. `02_paper2_chexnet`, `03_paper3_resnet_densenet`, `04_improvement_cbam_focal`, `05_schedule_followup`
+   (GPU on; use *Save Version -> Save & Run All* on Kaggle so the result files are kept).
+5. `python -m analysis.make_figures` (locally) rebuilds `results/figures/`.
+
+## Main findings
+- Every fine-tuned model reaches ~91% accuracy and AUC ~0.97 on the official test set; frozen
+  InceptionV3 (Paper 1's method) reaches 80%. None reproduces the published 93-98%.
+- Paper 3's 98% comes from a random image-level split that puts 63% of test images' patients in the
+  training set: on that split we get 98.2%; on the official test set 90.4%.
+- Our CBAM + focal loss improvement ties with CheXNet (0.910 vs 0.914); focal loss alone gives +3
+  points of specificity. The limit is the shift between the training folder and the test set.
+  Details: `improvement/README.md` and the three paper READMEs.
 
 Seeds: the data split uses a fixed seed (42); training seeds are set with `common.utils.set_seed`.
