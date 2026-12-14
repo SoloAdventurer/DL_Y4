@@ -49,11 +49,12 @@ def summarize(runs: list[dict]) -> dict:
 
 def run_experiment(name: str, model: str | Callable, loss: str, optimizer: str, lr: float,
                    seeds=(0, 1, 2), epochs: int = 15, batch_size: int = 16, img_size: int = 224,
-                   plateau_scheduler: bool = False, early_stop_patience: int | None = 4,
+                   plateau_scheduler: bool = False, plateau_patience: int = 0, early_stop_patience: int | None = 4,
                    balanced: bool = False, split_mode: str = "official", split_seed: int = 42,
                    out_dir="results", data_root=None, num_workers: int = 4) -> tuple[dict, list[dict]]:
     """model: a name for common.models.build_model, or a function returning a model.
     plateau_scheduler: divide lr by 10 whenever validation loss stops improving (CheXNet).
+    plateau_patience: epochs without improvement before each cut (CheXNet: 0, i.e. after every bad epoch).
     Returns (summary over seeds, list of per-seed results)."""
     device = get_device()
     out_dir = Path(out_dir) / name
@@ -63,7 +64,7 @@ def run_experiment(name: str, model: str | Callable, loss: str, optimizer: str, 
     splits = cache_resized(splits, img_size)
     config = {k: v for k, v in locals().items() if k in (
         "name", "loss", "optimizer", "lr", "epochs", "batch_size", "img_size", "plateau_scheduler",
-        "early_stop_patience", "balanced", "split_mode", "split_seed")}
+        "plateau_patience", "early_stop_patience", "balanced", "split_mode", "split_seed")}
     config["model"] = model if isinstance(model, str) else getattr(model, "__name__", "custom")
     print(f"=== {name} on {device} | " + ", ".join(f"{k}={v}" for k, v in config.items() if k != "name"))
 
@@ -74,7 +75,8 @@ def run_experiment(name: str, model: str | Callable, loss: str, optimizer: str, 
         net = build_model(model) if isinstance(model, str) else model()
         loss_fn = make_loss(loss, splits["train"])
         opt = make_optimizer(optimizer, net.parameters(), lr)
-        sched = (torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="min", factor=0.1, patience=0)
+        sched = (torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="min", factor=0.1,
+                                                            patience=plateau_patience)
                  if plateau_scheduler else None)
         t0 = time.time()
         print(f"--- seed {seed}")
